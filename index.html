@@ -113,6 +113,7 @@ const music = $('giftMusic');
 const soundButton = $('sound');
 const soundText = $('soundText');
 let musicEnabled = true;
+let nearLoopEnd = false;
 music.volume = 0.6;
 
 function updateMusicState(playing) {
@@ -149,6 +150,17 @@ music.addEventListener('playing', () => updateMusicState(!music.paused));
 for (const event of ['waiting', 'pause', 'error', 'emptied']) {
   music.addEventListener(event, () => updateMusicState(false));
 }
+music.addEventListener('timeupdate', () => {
+  if (music.currentTime >= 1) {
+    nearLoopEnd = music.duration - music.currentTime < 1;
+  }
+});
+music.addEventListener('seeked', () => {
+  if (!nearLoopEnd || music.currentTime >= 0.5) return;
+  nearLoopEnd = false;
+  // Algunas versiones de WebKit rebobinan el bucle, pero dejan el audio en pausa.
+  if (musicEnabled && music.paused) playMusic();
+});
 updateMusicState(false);
 playMusic();
 </script>
